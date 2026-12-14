@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toneprint · Audio analysis</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body><main>
+<header>Audio analysis <span>● &nbsp; LOCAL ONLY</span></header>
+<h1>Toneprint</h1>
+<p>Inspect a recording one frame at a time. Find dominant frequencies and export a spectrum to CSV.</p>
+<nav><label>Local audio <input id="file" type="file" accept="audio/*"></label><button id="demo">Load demo</button><button id="csv" class="primary">Export spectrum ↓</button></nav>
+<small role="status" id="status"></small>
+<figure><figcaption>Amplitude / click to seek <span id="time"></span></figcaption><canvas id="wave" width="1280" height="135"></canvas></figure>
+<nav><label>Position<input id="seek" type="range" min="0" max="1000" value="250"></label>
+<label>FFT size <select id="size"><option>1024</option><option selected>4096</option><option>16384</option></select></label><strong id="peak"></strong></nav>
+<figure><figcaption>Spectrum / dBFS <span id="readout"></span></figcaption><canvas id="plot" width="1280" height="320"></canvas></figure>
+<p>Move over the plot to inspect a bin. The demo switches from A4 to A5 halfway through. Only the first audio channel is analyzed.</p>
+</main></body></html>
