@@ -41,12 +41,13 @@ function example(rate) {
 if (typeof module !== 'undefined') module.exports={spectrum,example}
 else {
   const $ = id=>document.getElementById(id)
-  let samples, rate, bins, hz, ticket=0
+  let samples, rate, bins, hz, active, ticket=0
   const wave=$('wave'), plot=$('plot')
   function load(data,fs,name) {
     samples=data
     rate=fs
-    $('status').textContent=name+' · '+fs+' Hz · '+(data.length/fs).toFixed(2)+' s'
+    active=name+' · '+fs+' Hz analysis · '+(data.length/fs).toFixed(2)+' s'
+    $('status').textContent=active
     $('seek').value=250
     render()
   }
@@ -55,16 +56,16 @@ else {
     if (!file) return
     const id=++ticket
     if (file.size>32000000) {
-      $('status').textContent='Choose a file under 32 MB. Previous spectrum retained.'
+      $('status').textContent='Choose a file of 32 MB or less. Still showing '+active
       return
     }
-    $('status').textContent='Decoding…'
+    $('status').textContent='Decoding… Still showing '+active
     try {
       const ctx=new OfflineAudioContext(1,1,48000)
       const audio=await ctx.decodeAudioData(await file.arrayBuffer())
       if (id===ticket) load(audio.getChannelData(0),audio.sampleRate,file.name)
     } catch {
-      if (id===ticket) $('status').textContent='Decode failed. Try WAV or MP3. Previous spectrum retained.'
+      if (id===ticket) $('status').textContent='Decode failed. Try WAV or MP3. Still showing '+active
     }
   }
   function render() {
