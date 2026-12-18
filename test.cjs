@@ -15,12 +15,13 @@ test('bin-centered half-scale sine measures -6.02 dBFS',()=>{
 test('silence and zero padding',()=>assert.ok(spectrum([],0,256).every(v=>v===-120)))
 test('rejects invalid length',()=>assert.throws(()=>spectrum([],0,123),RangeError))
 
-test('failed and superseded imports retain the active spectrum identity',async()=>{
+function browserFixture() {
   const {runInNewContext}=require('node:vm')
   const {readFileSync}=require('node:fs')
   const ctx={clearRect(){},fillRect(){},fillText(){},beginPath(){},lineTo(){},stroke(){}}
   const elements={}
-  const getElementById=id=>elements[id]??={getContext:()=>ctx,click(){this.onclick()}}
+  const getElementById=id=>elements[id]??={style:{},getContext:()=>ctx,click(){this.onclick()},
+    setAttribute(key,value){this[key]=value},focus(){this.focused=true}}
   getElementById('size').value=1024
   class OfflineAudioContext {
     async decodeAudioData(data) {
@@ -30,6 +31,37 @@ test('failed and superseded imports retain the active spectrum identity',async()
   }
   runInNewContext(readFileSync(require.resolve('./app.js'),'utf8'),
     {document:{getElementById},OfflineAudioContext})
+  return elements
+}
+
+test('bin slider, plot and peak button share frequency and amplitude',()=>{
+  const {bin,readout,size,plot,jump,seek}=browserFixture()
+  assert.equal(bin.max,512)
+  assert.match(readout.textContent,/421.9 Hz/)
+  bin.value=16
+  bin.oninput()
+  assert.match(readout.textContent,/750.0 Hz .*dBFS/)
+  assert.equal(bin['aria-valuetext'],readout.textContent)
+  size.value=4096
+  size.onchange()
+  assert.equal(bin.value,64)
+  assert.equal(bin.max,2048)
+  plot.clientWidth=640
+  plot.onpointermove({offsetX:640})
+  assert.equal(bin.value,2048)
+  assert.match(readout.textContent,/24000.0 Hz/)
+  plot.onpointermove({offsetX:0})
+  assert.equal(bin.value,0)
+  seek.value=950
+  seek.oninput()
+  assert.equal(bin.value,0)
+  jump.click()
+  assert.equal(bin.focused,true)
+  assert.match(readout.textContent,/878.9 Hz/)
+})
+
+test('failed and superseded imports retain the active spectrum identity',async()=>{
+  const elements=browserFixture()
   const upload=(name,data,size=10)=>elements.file.onchange({
     target:{files:[{name,size,arrayBuffer:()=>data}]}
   })

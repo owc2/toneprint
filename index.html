@@ -16,6 +16,11 @@
 <figure><figcaption>Amplitude / click to seek <span id="time"></span></figcaption><canvas id="wave" width="1280" height="135"></canvas></figure>
 <nav><label>Position<input id="seek" type="range" min="0" max="1000" value="250"></label>
 <label>FFT size <select id="size"><option>1024</option><option selected>4096</option><option>16384</option></select></label><strong id="peak"></strong></nav>
-<figure><figcaption>Spectrum / dBFS <span id="readout"></span></figcaption><canvas id="plot" width="1280" height="320"></canvas></figure>
-<p>Move over the plot to inspect a bin. The demo switches from A4 to A5 halfway through. Only the first audio channel is analyzed.</p>
+<figure><figcaption>Spectrum / dBFS <span id="readout"></span></figcaption><div class="spectrum"><canvas id="plot" width="1280" height="320"></canvas><i id="cursor" aria-hidden="true"></i></div>
+<div class="inspect">
+<label>Inspect frequency <small id="resolution"></small>
+<input type="range" id="bin" min="0" step="1"></label>
+<button id="jump">Go to peak</button>
+</div></figure>
+<p>Move over the plot or use the slider’s arrow keys to inspect one bin at a time. The demo switches from A4 to A5 halfway through. Only the first audio channel is analyzed.</p>
 </main></body></html>

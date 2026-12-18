@@ -43,7 +43,20 @@ else {
   const $ = id=>document.getElementById(id)
   let samples, rate, bins, hz, active, ticket=0
   const wave=$('wave'), plot=$('plot')
+  const bin=$('bin')
+  let selectedHz=null, peak
+  function inspect(k) {
+    selectedHz=k*hz
+    bin.value=k
+    const value=selectedHz.toFixed(1)+' Hz · '+bins[k].toFixed(1)+' dBFS'
+    $('readout').textContent=value
+    bin.setAttribute('aria-valuetext',value)
+    $('cursor').style.left=(60+1180*k/(bins.length-1))/1280*100+'%'
+  }
+  bin.oninput=()=>inspect(+bin.value)
+  $('jump').onclick=()=>{ inspect(peak); bin.focus() }
   function load(data,fs,name) {
+    selectedHz=null
     samples=data
     rate=fs
     active=name+' · '+fs+' Hz analysis · '+(data.length/fs).toFixed(2)+' s'
@@ -73,10 +86,13 @@ else {
     const start=Math.round(Math.max(0,samples.length-n)*$('seek').value/1000)
     bins=spectrum(samples,start,n)
     hz=rate/n
-    const peak=bins.indexOf(Math.max(...bins))
+    peak=bins.indexOf(Math.max(...bins))
+    bin.max=bins.length-1
+    $('jump').disabled=bins[peak]<=-120
+    inspect(selectedHz===null ? peak : Math.min(bins.length-1,Math.round(selectedHz/hz)))
     $('peak').textContent=bins[peak]<=-120?'Silence':(peak*hz).toFixed(1)+' Hz peak'
     $('time').textContent=(start/rate).toFixed(3)+' s'
-    $('readout').textContent=hz.toFixed(2)+' Hz / bin'
+    $('resolution').textContent=hz.toFixed(2)+' Hz / bin'
     const w=wave.getContext('2d')
     w.clearRect(0,0,1280,135)
     w.fillStyle='#fbc173'
@@ -109,7 +125,7 @@ else {
   plot.onpointermove=e=>{
     const f=(1280*e.offsetX/plot.clientWidth-60)/1180
     const k=Math.round(Math.min(1,Math.max(0,f))*(bins.length-1))
-    $('readout').textContent=(k*hz).toFixed(1)+' Hz · '+bins[k].toFixed(1)+' dB'
+    inspect(k)
   }
   wave.onclick=e=>{
     const x=e.offsetX/wave.clientWidth, n=+$('size').value

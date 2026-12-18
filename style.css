@@ -21,3 +21,12 @@ strong {color:var(--accent);font:600 20px monospace}
 [role=status] {display:block;min-height:26px}
 @media(max-width:600px){header,span {font-size:10px} section,nav {gap:10px} figure,aside {padding:12px}}
 
+
+.spectrum {position:relative}
+#cursor {position:absolute;top:5%;bottom:12%;border-left:2px solid #abe5ff;pointer-events:none}
+.inspect {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+#bin {display:block;margin:6px 0;min-height:24px}
+#bin:focus-visible {outline:2px solid #abe5ff;outline-offset:3px}
+#resolution {display:block}
+#status {overflow-wrap:anywhere}
+@media(max-width:480px){#readout {float:none;display:block;font-size:12px}}

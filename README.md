@@ -10,6 +10,8 @@ Download the repository, extract it and open `index.html` in a modern browser. E
 
 Click near the end of the demo waveform. The main peak moves from roughly 440 to 880 Hz. Increase the FFT size to narrow the frequency bins, at the cost of a longer time window.
 
+Tab to **Inspect frequency** and use the arrow keys to step through bins. Home selects 0 Hz and End selects 24 kHz. The slider reports frequency and level in dBFS. When you seek, the cursor stays at the selected frequency. Changing FFT size selects the nearest available bin. **Go to peak** returns to the loudest bin in the current frame.
+
 ## Signal path
 
 Local file → Web Audio decode at 48 kHz → first channel → periodic Hann window → radix-2 FFT → one-sided peak amplitude in dBFS. CSV includes DC and Nyquist. Silence is floored at −120 dBFS and the graph clips at −100 dBFS. Peaks are reported at bin centers. The loudest bin may be a harmonic.
